@@ -85,7 +85,17 @@ jobs:
           du -sh site/out/* 2>/dev/null | sort -h | tail -30
           python3 - <<'PY'
           import pathlib, shutil
-          places = pathlib.Path('site/out/places')
+          out = pathlib.Path('site/out')
+          # Each place page is ~32 MB; keep only Barcelona plus app routes
+          # and public asset dirs. Other places 404 in this preview.
+          keep = {'barcelona', '_next', 'places', 'brand', 'share', 'dev', 'drive',
+                  'about', 'admin', 'badges', 'blog', 'certificates', 'contributors',
+                  'embed', 'faq', 'guides', 'learn', 'press', 'privacy', 'terms',
+                  'tours', '.well-known'}
+          for child in out.iterdir():
+              if child.is_dir() and child.name not in keep:
+                  shutil.rmtree(child)
+          places = out / 'places'
           if places.is_dir():
               for child in places.iterdir():
                   if child.is_dir() and child.name not in {'es', 'barcelona'}:
@@ -95,7 +105,7 @@ jobs:
                   for child in es.iterdir():
                       if child.is_dir() and child.name != 'barcelona':
                           shutil.rmtree(child)
-          for p in pathlib.Path('site/out').rglob('*.map'):
+          for p in out.rglob('*.map'):
               p.unlink()
           PY
           du -sh site/out site/out/places 2>/dev/null
