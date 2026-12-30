@@ -1,0 +1,79 @@
+name: Deploy fork preview to GitHub Pages
+
+# Fork-only preview branch (based on barcelona-arc-de-triomf): the app in
+# site/ is a Next.js app, so Pages cannot serve the repository root.
+# Build a static export and deploy it. Merge barcelona-arc-de-triomf into
+# this branch to refresh the preview.
+on:
+  push:
+    branches: [github-pages-preview]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build-deploy:
+    if: github.repository == 'miquelt9-bot/opencities'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    env:
+      GITHUB_PAGES: "true"
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: npm
+      - uses: actions/configure-pages@v5
+      - name: Adapt Next.js app for static Pages export under /opencities
+        run: |
+          python3 - <<'PY'
+          import pathlib, re, shutil
+          # Server-only routes cannot run on GitHub Pages: API routes and the
+          # /places/... redirect-to-R2 route handler (large files are loaded
+          # directly from R2 via place.json; small files are in public/places).
+          shutil.rmtree('site/src/app/api', ignore_errors=True)
+          shutil.rmtree('site/src/app/places', ignore_errors=True)
+          # Client fetches/assets use root-absolute paths; prefix the project path.
+          prefixes = ['places', 'brand', 'share', 'dev', 'drive', 'api']
+          for p in pathlib.Path('site/src').rglob('*'):
+              if p.suffix not in {'.ts', '.tsx', '.css'}:
+                  continue
+              s = p.read_text()
+              orig = s
+              for pre in prefixes:
+                  for q in ['"', "'", '`', '(']:
+                      s = s.replace(f'{q}/{pre}/', f'{q}/opencities/{pre}/')
+              for q in ['"', "'", '`']:
+                  s = s.replace(f'{q}/earth', f'{q}/opencities/earth')
+              if s != orig:
+                  p.write_text(s)
+          cfg = pathlib.Path('site/next.config.ts')
+          s = cfg.read_text()
+          s = s.replace('const config: NextConfig = {', "const config: NextConfig = {\n  output: 'export',\n  basePath: '/opencities',\n  trailingSlash: true,", 1)
+          s = s.replace('images: {', 'images: { unoptimized: true,', 1)
+          # headers/redirects/rewrites are unsupported in a static export.
+          s = re.sub(r'(async (?:headers|redirects|rewrites)\(\) \{)', r'\1 return [];', s)
+          cfg.write_text(s)
+          print(s[:1200])
+          PY
+      - run: npm ci
+      - run: npm run build
+      - name: Show exported size
+        run: du -sh site/out && find site/out -maxdepth 2 -type d | head -50
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site/out
+      - id: deployment
+        uses: actions/deploy-pages@v4
