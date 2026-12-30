@@ -49,6 +49,16 @@ jobs:
               p.unlink()
           shutil.rmtree('site/src/app/api', ignore_errors=True)
           shutil.rmtree('site/src/app/places', ignore_errors=True)
+          # force-dynamic dev queue pages cannot be exported.
+          shutil.rmtree('site/src/app/dev/queue', ignore_errors=True)
+          shutil.rmtree('site/src/app/[place]/dev/queue', ignore_errors=True)
+          # Catch-all pages with empty generateStaticParams (contributors, tours)
+          # are rejected by static export; give them one placeholder param.
+          for p in pathlib.Path('site/src/app').rglob('page.tsx'):
+              s = p.read_text()
+              if 'generateStaticParams' in s and 'return []' in s:
+                  print('placeholder static param', p)
+                  p.write_text(s.replace('return []', "return [{ path: ['index'] }]", 1))
           # Client fetches/assets use root-absolute paths; prefix the project path.
           prefixes = ['places', 'brand', 'share', 'dev', 'drive', 'api']
           for p in pathlib.Path('site/src').rglob('*'):
