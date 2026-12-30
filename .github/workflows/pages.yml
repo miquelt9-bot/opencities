@@ -41,9 +41,8 @@ jobs:
           python3 - <<'PY'
           import pathlib, re, shutil
           # Route handlers cannot run in a static export (API, /places redirect
-          # to R2, badges/certificates with empty generateStaticParams). Large
-          # place files load directly from R2 via place.json; small files are
-          # served from public/places.
+          # to R2, badges/certificates). Large place files load directly from
+          # R2 via place.json; small files are served from public/places.
           for p in pathlib.Path('site/src/app').rglob('route.ts'):
               print('removing route handler', p)
               p.unlink()
@@ -52,13 +51,10 @@ jobs:
           # force-dynamic dev queue pages cannot be exported.
           shutil.rmtree('site/src/app/dev/queue', ignore_errors=True)
           shutil.rmtree('site/src/app/[place]/dev/queue', ignore_errors=True)
-          # Catch-all pages with empty generateStaticParams (contributors, tours)
-          # are rejected by static export; give them one placeholder param.
-          for p in pathlib.Path('site/src/app').rglob('page.tsx'):
-              s = p.read_text()
-              if 'generateStaticParams' in s and 'return []' in s:
-                  print('placeholder static param', p)
-                  p.write_text(s.replace('return []', "return [{ path: ['index'] }]", 1))
+          # Catch-all pages with empty generateStaticParams (dynamicParams=false)
+          # are rejected by static export; drop those subpages in the preview.
+          shutil.rmtree('site/src/app/contributors/[...path]', ignore_errors=True)
+          shutil.rmtree('site/src/app/tours/[...path]', ignore_errors=True)
           # Client fetches/assets use root-absolute paths; prefix the project path.
           prefixes = ['places', 'brand', 'share', 'dev', 'drive', 'api']
           for p in pathlib.Path('site/src').rglob('*'):
