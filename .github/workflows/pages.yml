@@ -29,6 +29,7 @@ jobs:
     env:
       GITHUB_PAGES: "true"
       NEXT_TELEMETRY_DISABLED: "1"
+      MAPS_URL: https://maps.opencities.dev
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
