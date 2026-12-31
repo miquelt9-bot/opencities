@@ -373,7 +373,7 @@ export function streetsOf(scene: THREE.Scene, roads: Road[], green: number[][], 
               into.lie.push(east, south, sunken);
               into.way.push(side.y / turn, side.x / turn, long);
               if (layer === 1 && !curb) into.mark.push(next?.[2] ?? 0, next && next[0] < at ? -1 : 1, Number(oneWay));
-              if(layer<=2)into.road.push(at,u*half,w/2,lawns?.[k<=3?0:1]?-2-lawns[k<=3?0:1]/2:stone??(curb?own?Math.max(free,-1):free:cobbled?.has(id)?free+COBBLED:free))
+              if(layer<=2)into.road.push(at,u*half,w/2,lawns?.[k<=3?0:1]?-2-lawns[k<=3?0:1]/2:stone??(curb&&panots?.has(id)?PANOT-panots.get(id)!/10:curb?own?Math.max(free,-1):free:cobbled?.has(id)?free+COBBLED:free))
               else into.road.push(at,u*half,w/2)
              }
             // A street isn't draped down the walls of a pit, whose own floor is drawn.
