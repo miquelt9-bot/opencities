@@ -3,7 +3,9 @@ import { writeFileSync } from "node:fs";
 import sharp from "sharp";
 import { bareGround, levelWater } from "./bare.mjs";
 import { BAVARIA_PHOTO } from "./bavaria.mjs";
+import { BERN_PHOTO } from "./bern.mjs";
 import { BERLIN_PHOTO } from "./berlin.mjs";
+import { BRUGES_PHOTO } from "./bruges.mjs";
 import { BRUSSELS_PHOTO } from "./brussels.mjs";
 import { MUNICH_PHOTO } from "./munich.mjs";
 import { SAO_PAULO_PHOTO } from "./cbers.mjs";
@@ -19,6 +21,7 @@ import { FUJI, FUJI_PHOTO, fujiPhoto } from "./japan.mjs";
 import { KYOTO, KYOTO_PHOTO, kyotoPhoto, photoOn } from "./kyoto.mjs";
 import { HACHIJO, HACHIJO_PHOTO, hachijoPhoto } from "./hachijo.mjs";
 import { SAINT_MARTIN, SAINT_MARTIN_PHOTO, saintMartinPhoto } from "./saintmartin.mjs";
+import { SACHSEN_PHOTO } from "./sachsen.mjs";
 import { paintLawns } from "./lawns.mjs";
 import { getBytes } from "./net.mjs";
 import { MILFORD, milfordPhoto, PHOTO } from "./newzealand.mjs";
@@ -289,8 +292,12 @@ export const PHOTOS = {
   de: BAVARIA_PHOTO,
   // Only around Brussels.
   be: BRUSSELS_PHOTO,
+  // The same photos, only around Bruges.
+  bruges: BRUGES_PHOTO,
   // Only around Munich, from the same survey, one square of it at a time.
   munich: MUNICH_PHOTO,
+  // Only around Bern.
+  bern: BERN_PHOTO,
   // Only around Berlin, whose own photos were taken in summer.
   berlin: BERLIN_PHOTO,
   // Only Vienna's own.
@@ -305,6 +312,8 @@ export const PHOTOS = {
   cz: PRAGUE_PHOTO,
   // Only around Wedel, near Hamburg.
   wedel: HOLSTEIN_PHOTO,
+  // Only around Freiberg so far. Saxony shares its photos for the whole state.
+  sachsen: SACHSEN_PHOTO,
   // Only around Everest. A pixel is 10 m, which is enough for mountains and far too coarse for a city. March 18, 2022 had no clouds, short shadows and little fresh snow.
   np: {
     area: [27.75, 86.6, 28.25, 87.15], snowy: true,
@@ -322,6 +331,12 @@ export const PHOTOS = {
     area: [-41.2, -71.4, -41.07, -71.22],
     at: satellite(["S2C_MSIL2A_20260109T142721_R053_T19GBQ_20260109T180225", "S2C_MSIL2A_20260109T142721_R053_T19GCQ_20260109T180225"], { range: "1000,5000", gamma: 1.6 }),
     source: { name: "Contains modified Copernicus Sentinel data 2026", license: "Copernicus Sentinel data terms (free, full and open)", url: "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice" },
+  },
+  // Only around Fernie, for the forests and the limestone ridges. August 23, 2025 had no clouds, and the snow was gone.
+  fernie: {
+    country: "ca", area: [49.38, -115.24, 49.6, -114.9], snowy: true,
+    at: satellite(["S2C_MSIL2A_20250823T183941_R070_T11UPQ_20250824T000120", "S2C_MSIL2A_20250823T183941_R070_T11UPR_20250824T000120"], { range: "1000,5000", gamma: 1.6 }),
+    source: { name: "Contains modified Copernicus Sentinel data 2025", license: "Copernicus Sentinel data terms (free, full and open)", url: "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice" },
   },
   // Only around Banff, for the forests and the bare limestone. August 23, 2024 had no clouds, the lakes were turquoise and almost no snow was left. The curve is darker than Bariloche's, because the rock is pale.
   banff: {
