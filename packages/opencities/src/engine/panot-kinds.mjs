@@ -6,10 +6,10 @@
 /** What a sidewalk is paved with. "generic" is the ordinary large paver every place gets. */
 export const KINDS = ["generic", "flor", "quatre-pastilles", "diagonal"];
 
-/** @type {Record<string, { kind: string, street: RegExp, stretch?: [number, number][], within?: number, source: string }[]>} */
 /** Places with tiles of their own. `street` must match the whole name the map gives the road.
  * `stretch` is the two ends of the documented part, latitude and longitude, and `within` how far
- * from that line a road's middle may be and still count, for wide avenues and their side roads. */
+ * from that line a road's middle may be and still count, for wide avenues and their side roads.
+ * @type {Record<string, { kind: string, street: RegExp, stretch?: [number, number][], within?: number, source: string }[]>} */
 export const PAVED = {
   "es/barcelona": [
     {
@@ -57,11 +57,14 @@ export const PAVED = {
   ],
 };
 
+/** @param {[number, number] | undefined} at @param {[number, number][] | undefined} stretch @param {number} within */
 const nearStretch = (at, stretch, within) => {
   if (!stretch) return true;
   if (!at) return false;
   // Meters east and north of the first end, near enough at city scale.
+  /** @param {[number, number]} p */
   const east = (p) => (p[1] - stretch[0][1]) * 111320 * Math.cos((stretch[0][0] * Math.PI) / 180);
+  /** @param {[number, number]} p */
   const north = (p) => (p[0] - stretch[0][0]) * 111320;
   const [ax, ay, bx, by] = [0, 0, east(stretch[1]), north(stretch[1])];
   const [x, y] = [east(at), north(at)];
@@ -69,7 +72,7 @@ const nearStretch = (at, stretch, within) => {
   return Math.hypot(x - (ax + t * (bx - ax)), y - (ay + t * (by - ay))) <= within;
 };
 
-/** @param {string} place @param {string | undefined} street @param {[number, number] | undefined} at */
-/** The kind of tile on a street of a place at a spot, or "generic" when nothing is documented. */
+/** The kind of tile on a street of a place at a spot, or "generic" when nothing is documented.
+ * @param {string} place @param {string | undefined} street @param {[number, number] | undefined} at @returns {string} */
 export const kindOf = (place, street, at) =>
   PAVED[place]?.find((entry) => street && entry.street.test(street) && nearStretch(at, entry.stretch, entry.within ?? 60))?.kind ?? "generic";
